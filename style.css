@@ -1,50 +1,468 @@
+/* 
+   METAVLITES XRWMATWN (KOKKINO & ASPRO SAN TIN SXOLH GIA TR)
+    */
+:root {
+    --bg-body: #f9f7f7;
+    --bg-card: #ffffff;
+    --bg-header: #7c1d22;         /* Kokkino OPA */
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --border-input: #d1d5db;
+    --primary: #8b1e24;           /* Kyrio kokkino */
+    --primary-hover: #681419;     /* Skouro kokkino sto hover */
+    --primary-soft: #fef2f2;      /* Leuko */
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --warning-bg: #fef3c7;
+    --warning-text: #92400e;
+    --radius: 10px;
+    --shadow: 0 2px 6px rgba(124, 29, 34, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
 * {
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    font-family: Arial, sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     margin: 0;
     padding: 0;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.5;
 }
 
-header,
-footer {
-    padding: 20px;
-}
-
-main {
-    max-width: 1000px;
+.container {
+    max-width: 1080px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 0 20px;
 }
 
-section {
-    margin-bottom: 40px;
+/* 
+   EPIKEFALIDA (HEADER) & PLOHGISI
+    */
+.site-header {
+    background-color: var(--bg-header);
+    color: #ffffff;
+    padding: 18px 0;
+    margin-bottom: 24px;
+    border-bottom: 4px solid #581115;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
 }
 
-form {
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.site-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+.subtitle {
+    margin: 2px 0 0;
+    font-size: 0.88rem;
+    color: #f3d4d6;
+}
+
+.site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.site-header nav a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 7px 13px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.site-header nav a:hover {
+    background-color: #ffffff;
+    color: var(--bg-header);
+}
+
+/* 
+   MPARA STATISTIKWN (KPI CARDS)
+    */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 4px;
 }
 
-input,
-select,
-button {
-    padding: 8px;
-    font-size: 16px;
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.stat-value.stat-green {
+    color: var(--success);
+}
+
+/* 
+   KARTES ENOTITWN (SECTIONS)
+    */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+}
+
+.section-header {
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+}
+
+.section-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--bg-header);
+}
+
+.section-desc {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* 
+   FORMES & PEDIA EISAGWGIS
+    */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #374151;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="search"],
+select {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    background-color: #ffffff;
+    border: 1.5px solid var(--border-input);
+    border-radius: 7px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139, 30, 36, 0.15);
+}
+
+.checkbox-wrapper {
+    justify-content: flex-end;
+    padding-bottom: 6px;
+}
+
+.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+/* 
+   KOUMPIA ENERGEIWN
+    */
+.form-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+    background-color: #ffffff;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+}
+
+.btn-secondary:hover {
+    background-color: var(--primary-soft);
+}
+
+/* 
+   PINAKAS PROIONTWN & RESPONSIVE SCROLL
+    */
+.product-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+/* Epitrepei orizontia kylisi mono ston pinaka se mikres othones */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
 }
 
 table {
     width: 100%;
+    min-width: 580px;
     border-collapse: collapse;
-    margin-top: 20px;
+    background-color: #ffffff;
 }
 
 th,
 td {
-    border: 1px solid #ccc;
-    padding: 10px;
+    padding: 12px 14px;
     text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.94rem;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background-color: var(--primary-soft);
+}
+
+th {
+    background-color: var(--primary-soft);
+    color: var(--bg-header);
+    font-weight: 700;
+}
+
+th.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s;
+}
+
+th.sortable:hover {
+    background-color: #fee2e2;
+}
+
+/* Endeixeis (Badges) diathesimotitas */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.badge-available {
+    background-color: var(--success-bg);
+    color: var(--success);
+}
+
+.badge-unavailable {
+    background-color: var(--danger-bg);
+    color: var(--danger);
+}
+
+/* Koumpia epeksergasias & diagrafis grammis */
+.action-btn {
+    padding: 6px 11px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-right: 6px;
+    transition: opacity 0.15s;
+}
+
+.action-btn:hover {
+    opacity: 0.85;
+}
+
+.btn-edit {
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.btn-delete {
+    background-color: var(--danger-bg);
+    color: var(--danger);
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 24px 12px;
+    font-weight: 500;
+}
+
+/* 
+   MHNUMATA EPIKYRWSIS (LIVE VALIDATION)
+    */
+.validation-message {
+    font-size: 0.83rem;
+    font-weight: 600;
+    min-height: 1.1rem;
+}
+
+.validation-message.valid {
+    color: var(--success);
+}
+
+.validation-message.invalid {
+    color: var(--danger);
+}
+
+input.input-valid,
+select.input-valid {
+    border-color: var(--success);
+}
+
+input.input-invalid,
+select.input-invalid {
+    border-color: var(--danger);
+}
+
+.rules-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 6px 16px;
+    background-color: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 4px;
+}
+
+.rules-box p {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.rule-valid {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.rule-invalid {
+    color: var(--danger);
+}
+
+/* 
+   YPOSELIDO (FOOTER) & MOBILE RESPONSIVE
+    */
+.site-footer {
+    text-align: center;
+    padding: 20px 0 30px;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    border-top: 1px solid var(--border);
+    background-color: #ffffff;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 0 12px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .form-buttons .btn {
+        width: 100%;
+    }
 }
