@@ -1,6 +1,5 @@
-// 1. KLASEIS DEDOMENWN & APOTHIKEUSIS PROIONTWN
+// 1. Klaseis dedomenwn kai apothikeusis proiontwn (Product & ProductStore)
 
-// Klasi proiontos
 class Product {
     constructor(name, category, price, available, id = Date.now()) {
         this.id = id;
@@ -11,7 +10,6 @@ class Product {
     }
 }
 
-// Diaxeirisi proiontwn kai apothikeusi sto localStorage
 class ProductStore {
     constructor() {
         this.products = this.loadProducts();
@@ -29,6 +27,14 @@ class ProductStore {
         this.saveProducts();
     }
 
+    // Epanafwra diagrafmenou proiontos stin arxiki tou thesi (gia to Undo)
+    restoreProduct(product, index) {
+        if (this.products.some(p => p.id === product.id)) return;
+        const safeIndex = Math.max(0, Math.min(index, this.products.length));
+        this.products.splice(safeIndex, 0, product);
+        this.saveProducts();
+    }
+
     // Epeksergasia yparxontos proiontos
     updateProduct(id, updatedProduct) {
         const index = this.products.findIndex(product => product.id === id);
@@ -39,27 +45,29 @@ class ProductStore {
         }
     }
 
-    // Apothikeusi tou pinaka proiontwn ws JSON sto localStorage
+    // Apothikeusi pinaka proiontwn ws JSON sto localStorage
     saveProducts() {
         localStorage.setItem("products", JSON.stringify(this.products));
     }
 
-    // Fortosi twn proiontwn apo to localStorage
+    // Fortosi apo localStorage me try/catch gia prostasia apo katestrammena dedomena
     loadProducts() {
-        const savedProducts = localStorage.getItem("products");
-        if (savedProducts) {
+        try {
+            const savedProducts = localStorage.getItem("products");
+            if (!savedProducts) return [];
             const parsed = JSON.parse(savedProducts);
+            if (!Array.isArray(parsed)) return [];
             return parsed.map(
                 p => new Product(p.name, p.category, p.price, p.available, p.id)
             );
+        } catch (error) {
+            return [];
         }
-        return [];
     }
 }
 
-// 2. KLASEIS XRHSTWN & APOTHIKEUSIS STO LOCALSTORAGE
+// 2. Klaseis xristwn (User & UserStore)
 
-// Klasi xristi / pelati
 class User {
     constructor(firstName, lastName, email, role, registerDate, password) {
         this.firstName = firstName;
@@ -71,7 +79,6 @@ class User {
     }
 }
 
-// Diaxeirisi xristwn sto localStorage (kleidi "users")
 class UserStore {
     constructor() {
         this.users = this.loadUsers();
@@ -83,7 +90,7 @@ class UserStore {
         this.saveUsers();
     }
 
-    // Anazitisi xristi me email (gia elegxo diplotypwn)
+    // Anazitisi xristi me email (gia elegxo monadikotitas)
     findUserByEmail(email) {
         const cleanEmail = email.trim().toLowerCase();
         return this.users.find(u => u.email.toLowerCase() === cleanEmail);
@@ -100,7 +107,7 @@ class UserStore {
         }
     }
 
-    // Diagrafi xristi me vasi to email
+    // Diagrafi xristi
     deleteUser(email) {
         const cleanEmail = email.trim().toLowerCase();
         this.users = this.users.filter(u => u.email.toLowerCase() !== cleanEmail);
@@ -112,11 +119,13 @@ class UserStore {
         localStorage.setItem("users", JSON.stringify(this.users));
     }
 
-    // Fortosi xristwn apo to localStorage
+    // Fortosi xristwn apo localStorage me try/catch
     loadUsers() {
-        const savedUsers = localStorage.getItem("users");
-        if (savedUsers) {
+        try {
+            const savedUsers = localStorage.getItem("users");
+            if (!savedUsers) return [];
             const parsed = JSON.parse(savedUsers);
+            if (!Array.isArray(parsed)) return [];
             return parsed.map(
                 u => new User(
                     u.firstName,
@@ -127,14 +136,14 @@ class UserStore {
                     u.password
                 )
             );
+        } catch (error) {
+            return [];
         }
-        return [];
     }
 }
 
-// 3. DIAXEIRISI KATALOGOU PROIONTWN (CRUD, KPIs, FILTRA, SORT)
+// 3. Diaxeirisi katalogou proiontwn (CRUD, KPIs, filtra, sort, undo & JSON)
 
-// Stoixeia formas proiontwn
 const productForm = document.getElementById("productForm");
 const productNameInput = document.getElementById("productName");
 const categoryInput = document.getElementById("category");
@@ -143,27 +152,43 @@ const availableInput = document.getElementById("available");
 const productSubmitBtn = document.getElementById("productSubmitBtn");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
 
-// Stoixeia katalogou kai filtrwn
 const productTableBody = document.getElementById("productTableBody");
 const searchInput = document.getElementById("search");
 const categoryFilter = document.getElementById("categoryFilter");
 const noProductsMessage = document.getElementById("noProductsMessage");
 
-// Kefalides taxinomisis
 const sortName = document.getElementById("sortName");
 const sortCategory = document.getElementById("sortCategory");
 const sortPrice = document.getElementById("sortPrice");
 const sortAvailable = document.getElementById("sortAvailable");
 
-// Arxikopoiisi tou productStore
+// Stoixeia gia to bonus anairesis diagrafis
+const undoBar = document.getElementById("undoBar");
+const undoMessage = document.getElementById("undoMessage");
+const undoDeleteBtn = document.getElementById("undoDeleteBtn");
+const dismissUndoBtn = document.getElementById("dismissUndoBtn");
+
+// Stoixeia gia to bonus eksagwgis kai eisagwgis JSON
+const exportJsonBtn = document.getElementById("exportJsonBtn");
+const importJsonBtn = document.getElementById("importJsonBtn");
+const importJsonInput = document.getElementById("importJsonInput");
+const jsonStatusMessage = document.getElementById("jsonStatusMessage");
+
+const VALID_CATEGORIES = ["electronics", "books", "clothing", "other"];
+const UNDO_SECONDS = 7;
+
 const productStore = new ProductStore();
 
-// Metavlites gia edit kai taxinomisi
 let editingProductId = null;
 let currentSortField = null;
 let isAscending = true;
 
-// Ypologismos kai enimerwsi twn 4 kartwn statistikwn
+let lastDeletedProduct = null;
+let lastDeletedIndex = -1;
+let undoTimeout = null;
+let undoInterval = null;
+
+// Enimerwsi twn 4 kartwn statistikwn
 function updateStats() {
     const all = productStore.products;
     const total = all.length;
@@ -179,7 +204,53 @@ function updateStats() {
     document.getElementById("statAvgPrice").textContent = avgPrice.toFixed(2) + " €";
 }
 
-// Ypoboli formas proiontos (prosthiki i apothikeusi allagwn)
+// Katharismos timers tou undo
+function clearUndoTimers() {
+    if (undoTimeout !== null) {
+        clearTimeout(undoTimeout);
+        undoTimeout = null;
+    }
+    if (undoInterval !== null) {
+        clearInterval(undoInterval);
+        undoInterval = null;
+    }
+}
+
+// Krypsimo tis mparas anairesis
+function hideUndoBar() {
+    clearUndoTimers();
+    lastDeletedProduct = null;
+    lastDeletedIndex = -1;
+    undoBar.hidden = true;
+}
+
+// Emfanisi mparas anairesis me antistrofi metrisi
+function showUndoBar(product) {
+    clearUndoTimers();
+    let secondsLeft = UNDO_SECONDS;
+    undoMessage.textContent = `Διαγράφηκε το προϊόν "${product.name}". (${secondsLeft} δευτ.)`;
+    undoBar.hidden = false;
+
+    undoInterval = setInterval(function () {
+        secondsLeft--;
+        if (secondsLeft > 0) {
+            undoMessage.textContent = `Διαγράφηκε το προϊόν "${product.name}". (${secondsLeft} δευτ.)`;
+        }
+    }, 1000);
+
+    undoTimeout = setTimeout(function () {
+        hideUndoBar();
+    }, UNDO_SECONDS * 1000);
+}
+
+// Emfanisi minimatos katastasis gia eksagwgi/eisagwgi JSON
+function showJsonStatus(message, type = "success") {
+    jsonStatusMessage.textContent = message;
+    jsonStatusMessage.className = `json-status json-status-${type}`;
+    jsonStatusMessage.hidden = false;
+}
+
+// Ypoboli formas proiontos (prosthiki i enimerwsi)
 productForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -188,7 +259,6 @@ productForm.addEventListener("submit", function (event) {
     const price = Number(priceInput.value);
     const available = availableInput.checked;
 
-    // Elegxos oti to onoma den exei mono kena
     if (name.length < 2) {
         alert("Το όνομα προϊόντος πρέπει να έχει τουλάχιστον 2 χαρακτήρες.");
         productNameInput.focus();
@@ -198,10 +268,8 @@ productForm.addEventListener("submit", function (event) {
     const product = new Product(name, category, price, available);
 
     if (editingProductId === null) {
-        // Neo proion
         productStore.addProduct(product);
     } else {
-        // Epeksergasia yparxontos proiontos
         productStore.updateProduct(editingProductId, product);
         resetEditState();
     }
@@ -211,26 +279,24 @@ productForm.addEventListener("submit", function (event) {
     applyFilters();
 });
 
-// Epanafora tis formas apo katastasi edit
+// Epanafora katastasis edit
 function resetEditState() {
     editingProductId = null;
     productSubmitBtn.textContent = "Προσθήκη προϊόντος";
     cancelEditBtn.hidden = true;
 }
 
-// Koumpi akyrwsis epeksergasias
 cancelEditBtn.addEventListener("click", function () {
     productForm.reset();
     availableInput.checked = true;
     resetEditState();
 });
 
-// Emfanisi proiontwn ston pinaka
+// Emfanisi proiontwn ston pinaka me badges kai koumpia energeiwn
 function renderProducts(productsToDisplay) {
     updateStats();
     productTableBody.innerHTML = "";
 
-    // Den yparxoun proionta pros emfanisi
     if (productsToDisplay.length === 0) {
         noProductsMessage.hidden = false;
         return;
@@ -238,7 +304,6 @@ function renderProducts(productsToDisplay) {
 
     noProductsMessage.hidden = true;
 
-    // Dimiourgia grammis gia kathe proion
     for (const product of productsToDisplay) {
         const row = document.createElement("tr");
 
@@ -251,7 +316,6 @@ function renderProducts(productsToDisplay) {
         const priceCell = document.createElement("td");
         priceCell.textContent = product.price.toFixed(2) + " €";
 
-        // Xrwmatisto badge diathesimotitas
         const availableCell = document.createElement("td");
         const badge = document.createElement("span");
         badge.className = product.available
@@ -260,7 +324,6 @@ function renderProducts(productsToDisplay) {
         badge.textContent = product.available ? "Διαθέσιμο" : "Εξαντλημένο";
         availableCell.appendChild(badge);
 
-        // Koumpia energeiwn (Edit & Delete)
         const actionsCell = document.createElement("td");
 
         const editButton = document.createElement("button");
@@ -292,20 +355,41 @@ function renderProducts(productsToDisplay) {
     }
 }
 
-// Diagrafi proiontos meta apo epivevaiwsi
+// Diagrafi proiontos me epivevaiwsi kai energopoiisi anairesis
 function deleteProduct(id) {
+    const index = productStore.products.findIndex(p => p.id === id);
+    if (index === -1) return;
+
     const confirmation = confirm("Είστε σίγουροι ότι θέλετε να διαγράψετε το προϊόν;");
     if (!confirmation) return;
 
+    const deletedProduct = productStore.products[index];
     productStore.deleteProduct(id);
+
+    lastDeletedProduct = deletedProduct;
+    lastDeletedIndex = index;
+
     if (editingProductId === id) {
         productForm.reset();
+        availableInput.checked = true;
         resetEditState();
     }
+
     applyFilters();
+    showUndoBar(deletedProduct);
 }
 
-// Fortosi stoixeiwn proiontos sti forma gia edit
+// Epanafwra diagrafmenou proiontos me to koumpi anairesis
+undoDeleteBtn.addEventListener("click", function () {
+    if (!lastDeletedProduct) return;
+    productStore.restoreProduct(lastDeletedProduct, lastDeletedIndex);
+    hideUndoBar();
+    applyFilters();
+});
+
+dismissUndoBtn.addEventListener("click", hideUndoBar);
+
+// Epeksergasia proiontos (fortwsi sti forma)
 function editProduct(id) {
     const product = productStore.products.find(p => p.id === id);
     if (!product) return;
@@ -321,12 +405,11 @@ function editProduct(id) {
     productNameInput.focus();
 }
 
-// Sundyasmeni ektelesi anazitisis, filtrou kai taxinomisis
+// Anazitisi, filtro katigorias kai taxinomisi mazi
 function applyFilters() {
     const searchText = searchInput.value.trim().toLowerCase();
     const selectedCategory = categoryFilter.value;
 
-    // Filtrarisma me onoma kai katigoria
     let result = productStore.products.filter(function (product) {
         const matchesSearch = product.name.toLowerCase().includes(searchText);
         const matchesCategory =
@@ -334,7 +417,6 @@ function applyFilters() {
         return matchesSearch && matchesCategory;
     });
 
-    // Taxinomisi me vasi tin energopoiimeni stili
     if (currentSortField === "name") {
         result.sort((a, b) =>
             isAscending
@@ -360,11 +442,10 @@ function applyFilters() {
     renderProducts(result);
 }
 
-// Live anazitisi kai allagi filtrou katigorias
 searchInput.addEventListener("input", applyFilters);
 categoryFilter.addEventListener("change", applyFilters);
 
-// Allagi taxinomisis kai enimerwsi velwn stis kefalides
+// Taxinomisi kai enimerwsi velwn stis kefalides
 function handleSort(field) {
     if (currentSortField === field) {
         isAscending = !isAscending;
@@ -386,11 +467,139 @@ sortCategory.addEventListener("click", () => handleSort("category"));
 sortPrice.addEventListener("click", () => handleSort("price"));
 sortAvailable.addEventListener("click", () => handleSort("available"));
 
-// 4. FORMA EGGRAFIS PELATI & LIVE VALIDATION
+// Eksagwgi proiontwn se arxeio JSON
+exportJsonBtn.addEventListener("click", function () {
+    if (productStore.products.length === 0) {
+        showJsonStatus("Δεν υπάρχουν προϊόντα για εξαγωγή.", "warning");
+        return;
+    }
+
+    const jsonText = JSON.stringify(productStore.products, null, 2);
+    const blob = new Blob([jsonText], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "products-backup.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+
+    showJsonStatus(
+        `Εξήχθησαν ${productStore.products.length} προϊόντα στο products-backup.json.`,
+        "success"
+    );
+});
+
+// Anoigma parathyrou epilogis arxeiou gia eisagwgi JSON
+importJsonBtn.addEventListener("click", function () {
+    importJsonInput.click();
+});
+
+// Eisagwgi kai epikyrwsi proiontwn apo arxeio JSON (me aporripsi diplotypwn)
+importJsonInput.addEventListener("change", function (event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function () {
+        let parsed;
+        try {
+            parsed = JSON.parse(reader.result);
+        } catch (error) {
+            showJsonStatus("Σφάλμα: Το αρχείο δεν περιέχει έγκυρο JSON.", "error");
+            return;
+        }
+
+        if (!Array.isArray(parsed)) {
+            showJsonStatus("Σφάλμα: Το JSON πρέπει να είναι πίνακας προϊόντων.", "error");
+            return;
+        }
+
+        let addedCount = 0;
+        let duplicateCount = 0;
+        let invalidCount = 0;
+
+        for (const item of parsed) {
+            // Elegxos oti to antikeimeno exei swstous typous kai times
+            if (item === null || typeof item !== "object") {
+                invalidCount++;
+                continue;
+            }
+
+            const hasValidName = typeof item.name === "string" && item.name.trim().length >= 2;
+            const hasValidCategory = typeof item.category === "string" && VALID_CATEGORIES.includes(item.category);
+            const rawPrice = item.price;
+            const price = Number(rawPrice);
+            const hasValidPrice =
+                (typeof rawPrice === "number" || (typeof rawPrice === "string" && rawPrice.trim() !== "")) &&
+                Number.isFinite(price) &&
+                price >= 0.01;
+            const hasValidAvailable = typeof item.available === "boolean";
+
+            if (!hasValidName || !hasValidCategory || !hasValidPrice || !hasValidAvailable) {
+                invalidCount++;
+                continue;
+            }
+
+            const cleanName = item.name.trim();
+            const normalizedName = cleanName.toLowerCase();
+
+            // Elegxos diplotypou me vasi id i syndyasmo onoma + katigoria
+            const hasSameId = typeof item.id === "number" && Number.isFinite(item.id) &&
+                productStore.products.some(p => p.id === item.id);
+            const hasSameNameAndCategory = productStore.products.some(
+                p => p.name.trim().toLowerCase() === normalizedName && p.category === item.category
+            );
+
+            if (hasSameId || hasSameNameAndCategory) {
+                duplicateCount++;
+                continue;
+            }
+
+            // Dimiourgia monadikou arithmitikou id
+            let newId = (typeof item.id === "number" && Number.isFinite(item.id))
+                ? item.id
+                : Date.now() + addedCount;
+
+            while (productStore.products.some(p => p.id === newId)) {
+                newId++;
+            }
+
+            productStore.products.push(
+                new Product(cleanName, item.category, price, item.available, newId)
+            );
+            addedCount++;
+        }
+
+        if (addedCount > 0) {
+            productStore.saveProducts();
+            applyFilters();
+        }
+
+        const summary = `Εισαγωγή ολοκληρώθηκε: προστέθηκαν ${addedCount}, διπλότυπα ${duplicateCount}, άκυρα ${invalidCount}.`;
+        const statusType = addedCount > 0
+            ? (invalidCount === 0 ? "success" : "warning")
+            : (invalidCount > 0 ? "error" : "warning");
+        showJsonStatus(summary, statusType);
+    };
+
+    reader.onerror = function () {
+        showJsonStatus("Σφάλμα κατά την ανάγνωση του αρχείου.", "error");
+    };
+
+    reader.readAsText(file, "UTF-8");
+
+    // Katharismos input wste na mporei na ksanafortwthei to idio arxeio
+    event.target.value = "";
+});
+
+// 4. Forma eggrafis pelati kai live validation
 
 const userStore = new UserStore();
 
-// Stoixeia formas eggrafis
 const registerForm = document.getElementById("registerForm");
 const firstNameInput = document.getElementById("firstName");
 const lastNameInput = document.getElementById("lastName");
@@ -400,7 +609,6 @@ const registerDateInput = document.getElementById("registerDate");
 const passwordInput = document.getElementById("password");
 const confirmPasswordInput = document.getElementById("confirmPassword");
 
-// Stoixeia minimatwn egkyrotitas
 const firstNameMessage = document.getElementById("firstNameMessage");
 const lastNameMessage = document.getElementById("lastNameMessage");
 const emailMessage = document.getElementById("emailMessage");
@@ -409,13 +617,12 @@ const registerDateMessage = document.getElementById("registerDateMessage");
 const passwordMessage = document.getElementById("passwordMessage");
 const confirmPasswordMessage = document.getElementById("confirmPasswordMessage");
 
-// Stoixeia kanonwn password
 const ruleLength = document.getElementById("ruleLength");
 const ruleLetter = document.getElementById("ruleLetter");
 const ruleNumber = document.getElementById("ruleNumber");
 const ruleSymbol = document.getElementById("ruleSymbol");
 
-// Voithitiki synartisi gia Constraint Validation API (setCustomValidity & checkValidity)
+// Voithitiki synartisi gia enimerwsi katastasis pediou
 function setValidationState(input, messageEl, errorMessage) {
     input.setCustomValidity(errorMessage);
     if (input.checkValidity()) {
@@ -433,7 +640,7 @@ function setValidationState(input, messageEl, errorMessage) {
     }
 }
 
-// Prosymplirwsi simerinis imerominias
+// Symplirwsi simerinis hmerominias
 function setCurrentDate() {
     const today = new Date();
     const year = today.getFullYear();
@@ -448,7 +655,7 @@ setCurrentDate();
 // Elegxos onomatos kai epwnymou (kefalaia ellinika xwris tonous)
 function validateGreekName(input, messageElement) {
     const value = input.value;
-    const greekNamePattern = /^[Α-Ω]+(?:[ -][Α-Ω]+)*$/;
+    const greekNamePattern = /^[Α-Ω]+(?:[ \-][Α-Ω]+)*$/;
 
     if (value.trim() === "") {
         return setValidationState(input, messageElement, "Το πεδίο είναι υποχρεωτικό.");
@@ -463,7 +670,6 @@ function validateGreekName(input, messageElement) {
     return setValidationState(input, messageElement, "");
 }
 
-// Live elegxos onomatos kai epwnymou
 firstNameInput.addEventListener("input", () =>
     validateGreekName(firstNameInput, firstNameMessage)
 );
@@ -471,7 +677,7 @@ lastNameInput.addEventListener("input", () =>
     validateGreekName(lastNameInput, lastNameMessage)
 );
 
-// Elegxos morfis email kai monadikotitas sto UserStore
+// Elegxos email kai monadikotitas
 function validateEmail() {
     const email = emailInput.value.trim();
     emailInput.setCustomValidity("");
@@ -490,7 +696,7 @@ function validateEmail() {
 
 emailInput.addEventListener("input", validateEmail);
 
-// Elegxos epilogis rolou
+// Elegxos rolou kai hmerominias
 function validateRole() {
     return setValidationState(
         roleInput,
@@ -499,7 +705,6 @@ function validateRole() {
     );
 }
 
-// Elegxos imerominias eggrafis
 function validateRegisterDate() {
     return setValidationState(
         registerDateInput,
@@ -511,13 +716,12 @@ function validateRegisterDate() {
 roleInput.addEventListener("change", validateRole);
 registerDateInput.addEventListener("change", validateRegisterDate);
 
-// Enimerwsi optikis endeixis gia kathe kanona tou password
+// Enimerwsi optikwn kanonwn password
 function updateRule(el, isValid, label) {
     el.textContent = `${isValid ? "✔" : "✘"} ${label}`;
     el.className = isValid ? "rule-valid" : "rule-invalid";
 }
 
-// Elegxos polyplokotitas password
 function validatePassword() {
     const password = passwordInput.value;
 
@@ -538,7 +742,6 @@ function validatePassword() {
         isPasswordValid ? "" : "Το password δεν πληροί όλους τους κανόνες."
     );
 
-    // Epanelenxos epivevaiwsis an exei idi symplirwthei
     if (confirmPasswordInput.value !== "") {
         validateConfirmPassword();
     }
@@ -548,7 +751,7 @@ function validatePassword() {
 
 passwordInput.addEventListener("input", validatePassword);
 
-// Elegxos epivevaiwsis password
+// Elegxos epibebaiwshs password
 function validateConfirmPassword() {
     if (confirmPasswordInput.value === "") {
         return setValidationState(
@@ -569,7 +772,7 @@ function validateConfirmPassword() {
 
 confirmPasswordInput.addEventListener("input", validateConfirmPassword);
 
-// Ypoboli formas eggrafis pelati
+// Ypoboli formas eggrafis
 registerForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -581,7 +784,6 @@ registerForm.addEventListener("submit", function (event) {
     const isPasswordOk = validatePassword();
     const isConfirmOk = validateConfirmPassword();
 
-    // Elegxos olwn twn pediwn prin tin apothikeusi
     if (
         !isFirstNameOk ||
         !isLastNameOk ||
@@ -592,11 +794,11 @@ registerForm.addEventListener("submit", function (event) {
         !isConfirmOk ||
         !registerForm.checkValidity()
     ) {
-        registerForm.reportValidity();
+        const firstInvalid = registerForm.querySelector(":invalid");
+        if (firstInvalid) firstInvalid.focus();
         return;
     }
 
-    // Dimiourgia kai apothikeusi neou xristi
     const newUser = new User(
         firstNameInput.value.trim(),
         lastNameInput.value.trim(),

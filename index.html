@@ -13,9 +13,7 @@
     <!-- Epikefalida efarmogis me menou plohgisis -->
     <header class="site-header">
         <div class="container header-content">
-            <div>
-                <h1>AUEB E-Shop</h1>
-            </div>
+            <h1>AUEB E-Shop</h1>
             <nav aria-label="Κύρια πλοήγηση">
                 <a href="#product-catalog">Κατάλογος</a>
                 <a href="#product-management">Προσθήκη Προϊόντος</a>
@@ -26,7 +24,7 @@
 
     <main class="container">
 
-        <!-- Mpara statistikwn (KPIs) pou enimerwnetai apo to localStorage -->
+        <!-- Mpara statistikwn pou enimerwnetai apo to localStorage -->
         <section class="stats-grid" aria-label="Σύνοψη καταλόγου">
             <div class="stat-card">
                 <span class="stat-label">Σύνολο Προϊόντων</span>
@@ -46,14 +44,14 @@
             </div>
         </section>
 
-        <!-- Katalogos proiontwn me anazitisi, filtro kai taxinomisi -->
+        <!-- Katalogos proiontwn me anazitisi, filtro, taxinomisi, undo & JSON -->
         <section id="product-catalog" class="card">
             <div class="section-header">
-                <h2>Κατάλογος Προϊόντων</h2>
+                <h2>01. Κατάλογος Προϊόντων</h2>
                 <p class="section-desc">Κάντε κλικ στις κεφαλίδες του πίνακα για αύξουσα ή φθίνουσα ταξινόμηση.</p>
             </div>
 
-            <!-- Pedia anazitisis kai filtrarismatos -->
+            <!-- Pedia anazitisis kai filtrasmatos -->
             <div class="product-controls">
                 <div class="form-group">
                     <label for="search">Αναζήτηση:</label>
@@ -77,7 +75,16 @@
                 </div>
             </div>
 
-            <!-- Responsive container pinaka gia kinita -->
+            <!-- Mpara anairesis diagrafis (Bonus) -->
+            <div id="undoBar" class="undo-bar" role="status" aria-live="polite" hidden>
+                <span id="undoMessage"></span>
+                <div class="undo-actions">
+                    <button type="button" id="undoDeleteBtn" class="btn-undo">Αναίρεση</button>
+                    <button type="button" id="dismissUndoBtn" class="btn-dismiss" aria-label="Κλείσιμο">×</button>
+                </div>
+            </div>
+
+            <!-- Responsive periektis pinaka gia kinita -->
             <div class="table-container">
                 <table>
                     <thead>
@@ -93,16 +100,24 @@
                 </table>
             </div>
 
-            <!-- Mhnuma otan den yparxoun proionta -->
+            <!-- Mhnyma otan den yparxoun proionta -->
             <p id="noProductsMessage" class="empty-state" hidden>
                 Δεν βρέθηκαν προϊόντα που να ταιριάζουν στα κριτήρια αναζήτησης.
             </p>
+
+            <!-- Koumpia eksagwgis kai eisagwgis JSON (Bonus) -->
+            <div class="data-tools">
+                <button type="button" id="exportJsonBtn" class="btn btn-secondary">Εξαγωγή JSON</button>
+                <button type="button" id="importJsonBtn" class="btn btn-secondary">Εισαγωγή JSON</button>
+                <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
+            </div>
+            <p id="jsonStatusMessage" class="json-status" role="status" aria-live="polite" hidden></p>
         </section>
 
-        <!-- Forma prosthikis kai epeksergasias proiontwn (CRUD) -->
+        <!--Forma prosthikis kai epeksergasias proiontwn -->
         <section id="product-management" class="card">
             <div class="section-header">
-                <h2>Διαχείριση Προϊόντων</h2>
+                <h2>02. Διαχείριση Προϊόντων</h2>
                 <p class="section-desc">Προσθέστε νέο είδος ή επεξεργαστείτε κάποιο υπάρχον προϊόν του καταλόγου.</p>
             </div>
 
@@ -139,7 +154,7 @@
                             name="price"
                             min="0.01"
                             step="0.01"
-                            placeholder="π.χ. 49.55"
+                            placeholder="π.χ. 49.90"
                             required
                         >
                     </div>
@@ -159,11 +174,11 @@
             </form>
         </section>
 
-        <!-- Forma eggrafis pelati me live validation -->
+        <!-- Enotita 03: Forma eggrafis pelati me live validation -->
         <section id="customer-registration" class="card">
             <div class="section-header">
-                <h2>Εγγραφή Πελάτη</h2>
-                <p class="section-desc">Συμπληρώστε τα στοιχεία σας για να εγγραφείτε.</p>
+                <h2>03. Εγγραφή Πελάτη</h2>
+                <p class="section-desc">Ζωντανή επικύρωση στοιχείων με HTML5 γνωρίσματα και Constraint Validation API.</p>
             </div>
 
             <form id="registerForm" novalidate>
@@ -175,35 +190,35 @@
                             type="text"
                             id="firstName"
                             name="firstName"
-                            pattern="[Α-Ω]+(?:[ -][Α-Ω]+)*"
-                            placeholder="π.χ. ΓΙΩΡΓΟΣ ή ΑΝΝΑ-ΜΑΡΙΑ"
+                            pattern="[Α-Ω]+(?:[ \-][Α-Ω]+)*"
+                            placeholder="π.χ. ΚΩΝΣΤΑΝΤΙΝΟΣ ή ΕΛΕΝΗ-ΜΑΡΙΑ"
                             required
                         >
                         <span id="firstNameMessage" class="validation-message"></span>
                     </div>
 
-                    <!-- Epwnumo: kefalaia ellinika xwris tonous -->
+                    <!-- Epwnymo: kefalaia ellinika xwris tonous -->
                     <div class="form-group">
                         <label for="lastName">Επώνυμο:</label>
                         <input
                             type="text"
                             id="lastName"
                             name="lastName"
-                            pattern="[Α-Ω]+(?:[ -][Α-Ω]+)*"
-                            placeholder="π.χ. ΠΑΠΑΔΟΛΟΥΛΟΣ"
+                            pattern="[Α-Ω]+(?:[ \-][Α-Ω]+)*"
+                            placeholder="π.χ. ΠΑΠΑΔΟΠΟΥΛΟΣ"
                             required
                         >
                         <span id="lastNameMessage" class="validation-message"></span>
                     </div>
 
-                    <!-- Email: egkyri morfi kai monadikotita -->
+                    <!-- Email: egkyri morfi kai monadikotita sto UserStore -->
                     <div class="form-group">
                         <label for="email">Email:</label>
                         <input
                             type="email"
                             id="email"
                             name="email"
-                            placeholder="π.χ. g.papadopoulos@aueb.gr"
+                            placeholder="π.χ. k.oikonomou@aueb.gr"
                             required
                         >
                         <span id="emailMessage" class="validation-message"></span>
@@ -220,28 +235,14 @@
                         <span id="roleMessage" class="validation-message"></span>
                     </div>
 
-                    <!-- Hmerominia eggrafis -->
+                    <!-- Hmerominia eggrafis (prosymplirwnetai me ti simerini) -->
                     <div class="form-group">
                         <label for="registerDate">Ημερομηνία εγγραφής:</label>
                         <input type="date" id="registerDate" name="registerDate" required>
                         <span id="registerDateMessage" class="validation-message"></span>
                     </div>
 
-                    <!-- Epibebaiwsh password -->
-                    <div class="form-group">
-                        <label for="confirmPassword">Επιβεβαίωση Password:</label>
-                        <input
-                            type="password"
-                            id="confirmPassword"
-                            name="confirmPassword"
-                            minlength="8"
-                            placeholder="Πληκτρολογήστε ξανά τον κωδικό σας"
-                            required
-                        >
-                        <span id="confirmPasswordMessage" class="validation-message"></span>
-                    </div>
-
-                    <!-- Password me live endeixeis kanonwn -->
+                    <!-- Password me live endeiktes kanonwn -->
                     <div class="form-group full-width">
                         <label for="password">Password:</label>
                         <input
@@ -262,6 +263,20 @@
                             <p id="ruleSymbol" class="rule-invalid">✘ Τουλάχιστον ένα σύμβολο !@#$%^&amp;*</p>
                         </div>
                     </div>
+
+                    <!-- Epibebaiwsi password -->
+                    <div class="form-group full-width">
+                        <label for="confirmPassword">Επιβεβαίωση Password:</label>
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            minlength="8"
+                            placeholder="Πληκτρολογήστε ξανά τον κωδικό"
+                            required
+                        >
+                        <span id="confirmPasswordMessage" class="validation-message"></span>
+                    </div>
                 </div>
 
                 <div class="form-buttons">
@@ -272,10 +287,10 @@
 
     </main>
 
-    <!-- Yposelido efarmogis/footer -->
+    <!-- Yposelido efarmogis -->
     <footer class="site-footer">
         <div class="container">
-            <p>AUEB Mini E-Shop</p>
+            <p>AUEB Mini E-Shop · Οικονομικό Πανεπιστήμιο Αθηνών (2026–2027)</p>
         </div>
     </footer>
 
