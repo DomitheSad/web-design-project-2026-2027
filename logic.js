@@ -84,10 +84,12 @@ class UserStore {
         this.users = this.loadUsers();
     }
 
-    // Prosthiki neou xristi
+    // Prosthiki neou xristi (aporriptei diplotypo email)
     addUser(user) {
+        if (this.findUserByEmail(user.email)) return false;
         this.users.push(user);
         this.saveUsers();
+        return true;
     }
 
     // Anazitisi xristi me email (gia elegxo monadikotitas)
@@ -96,22 +98,44 @@ class UserStore {
         return this.users.find(u => u.email.toLowerCase() === cleanEmail);
     }
 
-    // Enimerwsi stoixeiwn xristi
+    // Anazitisi xristwn me vasi onoma, epwnymo i email
+    searchUsers(text) {
+        const query = text.trim().toLowerCase();
+        if (query === "") return [...this.users];
+        return this.users.filter(u =>
+            u.firstName.toLowerCase().includes(query) ||
+            u.lastName.toLowerCase().includes(query) ||
+            u.email.toLowerCase().includes(query)
+        );
+    }
+
+    // Enimerwsi stoixeiwn xristi (to email einai to monadiko kleidi)
     updateUser(email, updatedData) {
         const index = this.users.findIndex(
             u => u.email.toLowerCase() === email.trim().toLowerCase()
         );
-        if (index !== -1) {
-            this.users[index] = { ...this.users[index], ...updatedData };
-            this.saveUsers();
-        }
+        if (index === -1) return false;
+        const current = this.users[index];
+        this.users[index] = new User(
+            updatedData.firstName ?? current.firstName,
+            updatedData.lastName ?? current.lastName,
+            current.email,
+            updatedData.role ?? current.role,
+            updatedData.registerDate ?? current.registerDate,
+            updatedData.password ?? current.password
+        );
+        this.saveUsers();
+        return true;
     }
 
     // Diagrafi xristi
     deleteUser(email) {
         const cleanEmail = email.trim().toLowerCase();
+        const before = this.users.length;
         this.users = this.users.filter(u => u.email.toLowerCase() !== cleanEmail);
+        if (this.users.length === before) return false;
         this.saveUsers();
+        return true;
     }
 
     // Apothikeusi xristwn ws JSON sto localStorage
@@ -812,40 +836,40 @@ registerForm.addEventListener("submit", function (event) {
     alert("Η εγγραφή ολοκληρώθηκε επιτυχώς!");
 
     // Katharismos formas kai optikwn endeiksewn
+    clearRegisterFormUi();
+    logUsersToConsole();
+});
+
+// Ekkathariseis formas kai optikwn endeiksewn
+function clearRegisterFormUi() {
     registerForm.reset();
     [
-        firstNameInput,
-        lastNameInput,
-        emailInput,
-        roleInput,
-        registerDateInput,
-        passwordInput,
-        confirmPasswordInput
+        firstNameInput, lastNameInput, emailInput, roleInput,
+        registerDateInput, passwordInput, confirmPasswordInput
     ].forEach(el => {
         el.classList.remove("input-valid", "input-invalid");
         el.setCustomValidity("");
     });
-
     [
-        firstNameMessage,
-        lastNameMessage,
-        emailMessage,
-        roleMessage,
-        registerDateMessage,
-        passwordMessage,
-        confirmPasswordMessage
+        firstNameMessage, lastNameMessage, emailMessage, roleMessage,
+        registerDateMessage, passwordMessage, confirmPasswordMessage
     ].forEach(el => {
         el.textContent = "";
         el.className = "validation-message";
     });
-
     updateRule(ruleLength, false, "Τουλάχιστον 8 χαρακτήρες");
     updateRule(ruleLetter, false, "Τουλάχιστον ένα γράμμα");
     updateRule(ruleNumber, false, "Τουλάχιστον ένας αριθμός");
     updateRule(ruleSymbol, false, "Τουλάχιστον ένα σύμβολο !@#$%^&*");
-
     setCurrentDate();
-});
+}
+
+// Oi xristes fainontai MONO sta Developer Tools (F12):
+// Application -> Local Storage -> kleidi "users", i sto Console me console.table
+function logUsersToConsole() {
+    console.table(userStore.users);
+}
 
 // Arxiki emfanisi proiontwn kai statistikwn
+logUsersToConsole();
 applyFilters();

@@ -413,6 +413,32 @@ th.sortable:hover {
     color: var(--danger);
 }
 
+.badge-admin {
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}
+
+.badge-user {
+    background-color: #f3f4f6;
+    color: var(--text-muted);
+}
+
+.admin-session {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+input[readonly] {
+    background-color: #f3f4f6;
+    cursor: not-allowed;
+}
+
 /* Koumpia epeksergasias & diagrafis grammis */
 .action-btn {
     padding: 6px 11px;
