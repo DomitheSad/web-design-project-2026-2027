@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Μηχανικό Πληκτρολόγιο",
+    "category": "electronics",
+    "price": 69.90,
+    "available": true
+  },
+
+  {
+    "name": "Samsung G5 Odyssey 27''",
+    "category": "electronics",
+    "price": 289.00,
+    "available": false
+  },
+
+  {
+    "name": "Steel Ball Run",
+    "category": "books",
+    "price": 39.50,
+    "available": true
+    },
+  
+  {
+    
+    "name": "JavaScript for dummies",
+    "category": "books",
+    "price": 24.90,
+    "available": false
+  },
+
+  {
+    "name": "AUEB Hoodie",
+    "category": "clothing",
+    "price": 34.00,
+    "available": true
+  },
+
+  {
+    "name": "Keyboard Cleaner",
+    "category": "other",
+    "price": 18.50,
+    "available": true
+  }
+]
